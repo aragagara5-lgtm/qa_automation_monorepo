@@ -79,4 +79,18 @@ test.describe("Список рецептів", () => {
     // тому ні force: true, ні ручних пауз не потрібно
     await expect(previousPageButton).toBeEnabled();
   });
+
+    test('кнопка "Learn more" відкриває сторінку обраного рецепта', async ({ page }) => {
+    // Картка вибирається за змістом (назвою), а не за позицією.
+    // Рецепт має бути на першій сторінці видачі
+    const stamppotCard = page.locator('article').filter({ hasText: 'Stamppot' });
+
+    // Кнопка шукається всередині знайденої картки: у кожної картки є своя "Learn more"
+    const learnMoreButton = stamppotCard.getByRole('button', { name: 'Learn more' });
+
+    await learnMoreButton.click();
+
+    // Адреса містить числовий id рецепта (змінна частина), тому регулярний вираз
+    await expect(page).toHaveURL(/\/recipes\/\d+$/);
+  });
 });
