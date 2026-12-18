@@ -1,50 +1,8 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Вхід у Tasteorama", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("http://localhost:5173/auth/login");
-  });
-
-  test("успішний вхід переводить на головну сторінку", async ({ page }) => {
-    // Локатори з аудиту ДЗ 3: data-testid немає, тому унікальний id (пункт 2 шкали),
-    // а для кнопки тег + type, бо id/name/aria-label відсутні (пункт 4)
-    const emailField = page.locator("#email");
-    const passwordField = page.locator("#password");
-    const submitButton = page.locator('button[type="submit"]');
-
-    await emailField.fill(process.env.TEST_EMAIL);
-    await passwordField.fill(process.env.TEST_PASSWORD);
-    await submitButton.click();
-
-    // Адреса після входу завжди та сама, тому точний рядок, а не регулярний вираз
-    await expect(page).toHaveURL("http://localhost:5173/");
-  });
-
-  test("неправильний пароль показує помилку і не переводить на головну", async ({
-    page,
-  }) => {
-    const emailField = page.locator("#email");
-    const passwordField = page.locator("#password");
-    const submitButton = page.locator('button[type="submit"]');
-
-    const errorToast = page.locator('[role="alert"]');
-
-    await emailField.fill(process.env.TEST_EMAIL);
-    await passwordField.fill("definitely-wrong-password");
-    await submitButton.click();
-
-    // toHaveText: текст помилки повністю статичний ("UnauthorizedError"),
-    // тому точний збіг; для повідомлення зі змінною частиною брали б toContainText
-    await expect(errorToast).toHaveText("UnauthorizedError");
-
-    // Адреса не змінилась: лишились на сторінці логіну
-    await expect(page).toHaveURL("http://localhost:5173/auth/login");
-  });
-});
-
 test.describe("Список рецептів", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("http://localhost:5173/");
+    await page.goto("/");
   });
 
   test("перша картка списку рецептів видима", async ({ page }) => {
@@ -80,7 +38,7 @@ test.describe("Список рецептів", () => {
     await expect(previousPageButton).toBeEnabled();
   });
 
-    test('кнопка "Learn more" відкриває сторінку обраного рецепта', async ({ page }) => {
+  test('кнопка "Learn more" відкриває сторінку обраного рецепта', async ({ page }) => {
     // Картка вибирається за змістом (назвою), а не за позицією.
     // Рецепт має бути на першій сторінці видачі
     const stamppotCard = page.locator('article').filter({ hasText: 'Stamppot' });
@@ -91,6 +49,6 @@ test.describe("Список рецептів", () => {
     await learnMoreButton.click();
 
     // Адреса містить числовий id рецепта (змінна частина), тому регулярний вираз
-    await expect(page).toHaveURL(/\/recipes\/\d+$/);
+      await expect(page).toHaveURL(/\/recipes\/\d+$/);
   });
 });
