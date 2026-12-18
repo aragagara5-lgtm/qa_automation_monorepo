@@ -12,9 +12,11 @@ test.describe('Вхід у Tasteorama (Page Object)', () => {
 
   test('успішний вхід переводить на головну сторінку', async ({ page }) => {
     await Promise.all([
-      page.waitForResponse((res) => res.url().includes('/auth/login')),
-      loginPage.login(process.env.TEST_EMAIL, process.env.TEST_PASSWORD),
-    ]);
+  page.waitForResponse(
+    (res) => res.url().includes('/auth/login') && res.request().method() === 'POST'
+  ),
+  loginPage.login(process.env.TEST_EMAIL, process.env.TEST_PASSWORD),
+]);
 
     await expect(page).toHaveURL('/');
   });

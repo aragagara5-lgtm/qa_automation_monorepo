@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Список рецептів", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("http://localhost:5173/");
+    await page.goto("/");
   });
 
   test("перша картка списку рецептів видима", async ({ page }) => {
@@ -49,6 +49,6 @@ test.describe("Список рецептів", () => {
     await learnMoreButton.click();
 
     // Адреса містить числовий id рецепта (змінна частина), тому регулярний вираз
-    await expect(page).toHaveURL(/\/recipes\/\d+$/);
+      await expect(page).toHaveURL(/\/recipes\/\d+$/);
   });
 });
