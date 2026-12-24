@@ -7,6 +7,8 @@ import { RecipeCategory } from '../types/enums';
 import { RecipeFixture } from '../types/fixtures';
 
 const RECIPE_DETAILS_PATH_PREFIX = '/recipes/';
+const REQUIRED_ERROR_TEXT = 'Required';
+const REQUIRED_FIELDS_COUNT = 7;
 
 const testRecipe: RecipeFixture = {
   title: `Test recipe${Date.now()}`,
@@ -51,5 +53,14 @@ test.describe('Додавання рецепта', () => {
 
     await expect(addRecipePage.successToast).toBeVisible();
     await expect(page).toHaveURL((url) => url.pathname.startsWith(RECIPE_DETAILS_PATH_PREFIX));
+  });
+
+  test('порожня форма показує повідомлення про обовʼязкові поля', async () => {
+    await addRecipePage.submit();
+
+    await expect(addRecipePage.errorMessages).toHaveCount(REQUIRED_FIELDS_COUNT);
+
+    const errors = await addRecipePage.getErrorMessagesTexts();
+    expect(errors.every((text) => text === REQUIRED_ERROR_TEXT)).toBe(true);
   });
 });

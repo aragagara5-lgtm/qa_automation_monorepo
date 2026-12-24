@@ -4,6 +4,6 @@
     "module": "esnext",
     "strict": true,
     "skipLibCheck": true,
-     "types": ["node"]
+    "types": ["node"]
   }
 }
