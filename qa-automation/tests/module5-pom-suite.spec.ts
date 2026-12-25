@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { LoginPage } from '../pageObjects/LoginPage.js';
-import { generateTestUser } from '../helpers/testData.js';
+import { LoginPage } from '../pageObjects/LoginPage';
+import { generateTestUser } from '../helpers/testData';
+import { DEFAULT_USER } from '../data/test-user';
 
 test.describe('Вхід у Tasteorama (Page Object)', () => {
-  let loginPage;
+  let loginPage: LoginPage;
 
   test.beforeEach(async ({ page }) => {
     loginPage = new LoginPage(page);
@@ -12,17 +13,17 @@ test.describe('Вхід у Tasteorama (Page Object)', () => {
 
   test('успішний вхід переводить на головну сторінку', async ({ page }) => {
     await Promise.all([
-  page.waitForResponse(
-    (res) => res.url().includes('/auth/login') && res.request().method() === 'POST'
-  ),
-  loginPage.login(process.env.TEST_EMAIL, process.env.TEST_PASSWORD),
-]);
+      page.waitForResponse(
+        (res) => res.url().includes('/auth/login') && res.request().method() === 'POST'
+      ),
+      loginPage.login(DEFAULT_USER.email, DEFAULT_USER.password),
+    ]);
 
     await expect(page).toHaveURL('/');
   });
 
   test('неправильний пароль показує помилку і не переводить на головну', async ({ page }) => {
-    await loginPage.login(process.env.TEST_EMAIL, 'wrong-password');
+    await loginPage.login(DEFAULT_USER.email, 'wrong-password');
 
     await expect(loginPage.errorMessage).toBeVisible();
     await expect(page).toHaveURL('/auth/login');
