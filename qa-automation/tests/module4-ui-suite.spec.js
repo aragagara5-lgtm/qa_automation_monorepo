@@ -38,17 +38,14 @@ test.describe("Список рецептів", () => {
     await expect(previousPageButton).toBeEnabled();
   });
 
-  test('кнопка "Learn more" відкриває сторінку обраного рецепта', async ({ page }) => {
-    // Картка вибирається за змістом (назвою), а не за позицією.
-    // Рецепт має бути на першій сторінці видачі
-    const stamppotCard = page.locator('article').filter({ hasText: 'Stamppot' });
+    test('кнопка "Learn more" відкриває сторінку обраного рецепта', async ({ page }) => {
+    // Перевіряється перехід, а не конкретний рецепт, тому беремо першу картку:
+    // тест не залежить від того, які рецепти зараз у базі
+    const firstCard = page.locator('article').first();
 
-    // Кнопка шукається всередині знайденої картки: у кожної картки є своя "Learn more"
-    const learnMoreButton = stamppotCard.getByRole('button', { name: 'Learn more' });
-
-    await learnMoreButton.click();
+    await firstCard.getByRole('button', { name: 'Learn more' }).click();
 
     // Адреса містить числовий id рецепта (змінна частина), тому регулярний вираз
-      await expect(page).toHaveURL(/\/recipes\/\d+$/);
+    await expect(page).toHaveURL(/\/recipes\/\d+$/);
   });
-});
+  });
