@@ -34,13 +34,17 @@ export default defineConfig({
   },
 
     /* Configure projects for major browsers */
-  projects: [
+    projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
     {
       name: 'chromium',
+      testIgnore: /locale\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
       dependencies: ['setup'],
     },
+    { name: 'chromium-ua', testMatch: /locale\.spec\.ts/, use: { ...devices['Desktop Chrome'], locale: 'uk-UA' } },
+    { name: 'chromium-en', testMatch: /locale\.spec\.ts/, use: { ...devices['Desktop Chrome'], locale: 'en-US' } },
+    { name: 'chromium-pl', testMatch: /locale\.spec\.ts/, use: { ...devices['Desktop Chrome'], locale: 'pl-PL' } },
   ],
 
     /* Test against mobile viewports. */
