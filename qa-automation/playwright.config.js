@@ -20,7 +20,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
+  /* У CI тести йдуть у 2 процеси. */
   workers: process.env.CI ? 2 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
@@ -33,8 +33,8 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
 
-    /* Configure projects for major browsers */
-    projects: [
+  /* Configure projects for major browsers */
+  projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
     {
       name: 'chromium',
@@ -42,30 +42,42 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
       dependencies: ['setup'],
     },
-    { name: 'chromium-ua', testMatch: /locale\.spec\.ts/, use: { ...devices['Desktop Chrome'], locale: 'uk-UA' } },
-    { name: 'chromium-en', testMatch: /locale\.spec\.ts/, use: { ...devices['Desktop Chrome'], locale: 'en-US' } },
-    { name: 'chromium-pl', testMatch: /locale\.spec\.ts/, use: { ...devices['Desktop Chrome'], locale: 'pl-PL' } },
+    {
+      name: 'chromium-ua',
+      testMatch: /locale\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], locale: 'uk-UA' },
+    },
+    {
+      name: 'chromium-en',
+      testMatch: /locale\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], locale: 'en-US' },
+    },
+    {
+      name: 'chromium-pl',
+      testMatch: /locale\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], locale: 'pl-PL' },
+    },
   ],
 
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: { ...devices['Pixel 5'] },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: { ...devices['iPhone 12'] },
-    // },
+  /* Test against mobile viewports. */
+  // {
+  //   name: 'Mobile Chrome',
+  //   use: { ...devices['Pixel 5'] },
+  // },
+  // {
+  //   name: 'Mobile Safari',
+  //   use: { ...devices['iPhone 12'] },
+  // },
 
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
+  /* Test against branded browsers. */
+  // {
+  //   name: 'Microsoft Edge',
+  //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
+  // },
+  // {
+  //   name: 'Google Chrome',
+  //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
+  // },
 
   /* Run your local dev server before starting the tests */
   // webServer: {
@@ -74,4 +86,3 @@ export default defineConfig({
   //   reuseExistingServer: !process.env.CI,
   // },
 });
-
