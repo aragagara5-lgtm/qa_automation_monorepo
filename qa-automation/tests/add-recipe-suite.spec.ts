@@ -1,17 +1,15 @@
-import { test, expect } from '@playwright/test';
+import { test } from '../fixtures';
+import { expect } from '@playwright/test';
 import path from 'path';
-import { LoginPage } from '../pageObjects/LoginPage';
-import { AddRecipePage } from '../pageObjects/AddRecipePage';
-import { DEFAULT_USER } from '../data/test-user';
 import { RecipeCategory } from '../types/enums';
 import { RecipeFixture } from '../types/fixtures';
+import { uniqueRecipeTitle } from './helpers/unique-data';
 
 const RECIPE_DETAILS_PATH_PREFIX = '/recipes/';
 const REQUIRED_ERROR_TEXT = 'Required';
 const REQUIRED_FIELDS_COUNT = 7;
 
-const testRecipe: RecipeFixture = {
-  title: `Test recipe${Date.now()}`,
+const testRecipe: Omit<RecipeFixture, 'title'> = {
   description: 'A tasty recipe created by an automated test',
   time: '30',
   calories: '250',
@@ -22,22 +20,9 @@ const testRecipe: RecipeFixture = {
 };
 
 test.describe('Додавання рецепта', () => {
-  let addRecipePage: AddRecipePage;
-  let loginPage: LoginPage;
-
-  test.beforeEach(async ({ page }) => {
-    loginPage = new LoginPage(page);
-    addRecipePage = new AddRecipePage(page);
-
-    await loginPage.open();
-    await loginPage.login(DEFAULT_USER.email, DEFAULT_USER.password);
-    await expect(page).toHaveURL('/');
-    await addRecipePage.open();
-  });
-
-  test('успішне створення рецепта з усіма полями', async ({ page }) => {
+  test('успішне створення рецепта з усіма полями', async ({ addRecipePage }, testInfo) => {
     await addRecipePage.uploadPhoto(path.join(__dirname, '..', 'data', 'test-photo.png'));
-    await addRecipePage.fillTitle(testRecipe.title);
+    await addRecipePage.fillTitle(uniqueRecipeTitle(testInfo.workerIndex));
     await addRecipePage.fillDescription(testRecipe.description);
     await addRecipePage.fillTime(testRecipe.time);
     await addRecipePage.fillCalories(testRecipe.calories);
@@ -52,10 +37,12 @@ test.describe('Додавання рецепта', () => {
     await addRecipePage.submit();
 
     await expect(addRecipePage.successToast).toBeVisible();
-    await expect(page).toHaveURL((url) => url.pathname.startsWith(RECIPE_DETAILS_PATH_PREFIX));
+    await expect(addRecipePage.page).toHaveURL((url) =>
+      url.pathname.startsWith(RECIPE_DETAILS_PATH_PREFIX),
+    );
   });
 
-  test('порожня форма показує повідомлення про обовʼязкові поля', async () => {
+  test('порожня форма показує повідомлення про обовʼязкові поля', async ({ addRecipePage }) => {
     await addRecipePage.submit();
 
     await expect(addRecipePage.errorMessages).toHaveCount(REQUIRED_FIELDS_COUNT);
